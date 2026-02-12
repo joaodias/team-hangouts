@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UK Payroll UNO | Team Hangouts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+  <!-- TITLE HEADER -->
+  <header id="game-header">
+    <h1 class="pixel-title">
+      <span class="title-icon">🏛️</span>
+      PAYROLL UNO
+      <span class="title-icon">💷</span>
+    </h1>
+    <p class="subtitle">UK Payroll Edition — Where every card is a tax deduction!</p>
+  </header>
+
+  <!-- LOBBY SCREEN -->
+  <div id="lobby-screen" class="screen active">
+    <div class="lobby-container pixel-border">
+      <h2>📋 Join the Payroll Run</h2>
+      <div class="join-form">
+        <label for="name-input">Your Name (Employee ID):</label>
+        <input type="text" id="name-input" maxlength="20" placeholder="e.g. Tax Dodger Dave" autofocus>
+        <button id="join-btn" class="pixel-btn">CLOCK IN</button>
+      </div>
+      <div id="lobby-joined" class="hidden">
+        <h3>🏢 Employees Clocked In:</h3>
+        <ul id="player-list"></ul>
+        <div id="host-controls" class="hidden">
+          <button id="start-btn" class="pixel-btn start-btn">START PAYROLL RUN!</button>
+          <p class="hint">Need at least 2 employees to begin</p>
+        </div>
+        <div id="waiting-msg" class="hidden">
+          <p class="blink">Waiting for the boss to start the run...</p>
+        </div>
+      </div>
+    </div>
+    <div class="lobby-footer">
+      <div class="rules-teaser pixel-border-sm">
+        <h3>⚡ Power Cards in this game:</h3>
+        <ul>
+          <li>📦 <strong>Redundancy Package</strong> — Give a card to an opponent</li>
+          <li>🔍 <strong>HMRC Inspection</strong> — Spy on an opponent's hand</li>
+          <li>⏰ <strong>Late Filing Penalty</strong> — Revoke someone's UNO</li>
+          <li>🤑 <strong>Tax Rebate</strong> — Steal a card from an opponent</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="screen">
+    <!-- Top bar: game info -->
+    <div id="game-info-bar">
+      <div class="info-item">
+        <span class="info-label">Direction:</span>
+        <span id="direction-indicator" class="direction-cw">➡️</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Draw Pile:</span>
+        <span id="draw-pile-count">0</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Colour:</span>
+        <span id="current-color-indicator" class="color-dot"></span>
+      </div>
+      <div class="info-item current-turn-display">
+        <span class="info-label">Turn:</span>
+        <span id="current-turn-name">—</span>
+      </div>
+    </div>
+
+    <!-- Opponents area -->
+    <div id="opponents-area"></div>
+
+    <!-- Center: discard (center) + draw pile (side) -->
+    <div id="table-center">
+      <div id="draw-pile" class="card-pile side-pile" title="Click to draw a card">
+        <div class="card card-back">
+          <div class="card-back-design">
+            <span class="card-back-text">HMRC</span>
+          </div>
+        </div>
+        <span class="pile-label">DRAW</span>
+      </div>
+      <div id="discard-pile" class="card-pile center-pile">
+        <div id="top-card-display"></div>
+        <span class="pile-label">CURRENT CARD</span>
+      </div>
+      <div id="pending-draw-warning" class="hidden">
+        <span class="blink">⚠️ You must draw <span id="pending-draw-count">0</span> cards! ⚠️</span>
+      </div>
+    </div>
+
+    <!-- Player hand -->
+    <div id="hand-area">
+      <div id="hand-controls">
+        <button id="uno-btn" class="pixel-btn uno-btn hidden">CALL UNO!</button>
+        <button id="draw-btn" class="pixel-btn draw-btn">DRAW CARD</button>
+        <button id="god-mode-btn" class="pixel-btn god-mode-btn hidden">ACTIVATE GOD MODE</button>
+      </div>
+      <div id="player-hand"></div>
+    </div>
+
+    <!-- GOD MODE OVERLAY -->
+    <div id="god-mode-overlay" class="hidden">
+      <div class="god-mode-bg"></div>
+      <div class="god-mode-content">
+        <div class="god-mode-text">GOD MODE</div>
+        <div class="god-mode-subtext">ACTIVATED</div>
+        <div class="god-mode-bolts">⚡⚡⚡</div>
+        <div class="god-mode-face">
+          <img src="/assets/doomguy.svg" alt="IDDQD" class="doomguy-img">
+        </div>
+        <div class="god-mode-msg">ProfessorKebab has ascended beyond payroll...<br>IDDQD</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLOUR PICKER MODAL -->
+  <div id="color-modal" class="modal hidden">
+    <div class="modal-content pixel-border">
+      <h3>🎨 Choose New Colour:</h3>
+      <div class="color-picker">
+        <button class="color-option color-hmrc-red" data-color="hmrc-red">
+          <span class="color-name">HMRC Red</span>
+        </button>
+        <button class="color-option color-paye-blue" data-color="paye-blue">
+          <span class="color-name">PAYE Blue</span>
+        </button>
+        <button class="color-option color-p45-green" data-color="p45-green">
+          <span class="color-name">P45 Green</span>
+        </button>
+        <button class="color-option color-pension-gold" data-color="pension-gold">
+          <span class="color-name">Pension Gold</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POWER CARD TARGET MODAL -->
+  <div id="power-modal" class="modal hidden">
+    <div class="modal-content pixel-border">
+      <h3 id="power-modal-title">Choose Target:</h3>
+      <div id="power-target-list"></div>
+      <!-- For gift card: also select which card to give -->
+      <div id="gift-card-select" class="hidden">
+        <h4>Select a card to give away:</h4>
+        <div id="gift-card-options"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPY REVEAL MODAL -->
+  <div id="spy-modal" class="modal hidden">
+    <div class="modal-content pixel-border">
+      <h3 id="spy-modal-title">🔍 HMRC Inspection Report</h3>
+      <div id="spy-hand-display"></div>
+      <button id="spy-close-btn" class="pixel-btn">Close Report</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameover-modal" class="modal hidden">
+    <div class="modal-content pixel-border gameover-content">
+      <h2>🏆 PAYROLL COMPLETE! 🏆</h2>
+      <h3 id="winner-name"></h3>
+      <p class="winner-subtitle">has filed all their returns!</p>
+      <div id="score-table"></div>
+      <button id="play-again-btn" class="pixel-btn start-btn">NEW FINANCIAL YEAR</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/game-ui.js"></script>
+  <script src="/js/client.js"></script>
+</body>
+</html>
