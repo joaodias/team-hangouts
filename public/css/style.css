@@ -1171,8 +1171,8 @@ body {
 }
 
 .doomguy-img {
-  width: 180px;
-  height: 180px;
+  width: 200px;
+  height: 280px;
   image-rendering: pixelated;
   filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 40px rgba(255, 0, 0, 0.5));
   animation: doomguyPulse 0.4s ease-in-out infinite alternate;
